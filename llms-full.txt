@@ -1,0 +1,61 @@
+# CertAirlock-100 SC-081v3 TLS Auditor
+
+MCP 2026-07-28 · cert-airlock-100 · local staging · offline deterministic TLS audit
+Universal Credits: https://buy.polar.sh/polar_cl_zbL53gEC4vHoRGPMyZHFSsbfxhgFCxMXbfyaP4KY2Hv
+
+> **Not Legal, Tax, Accounting, or Medical Advice.** This software is a deterministic technical validation, formatting, and public-reference lookup utility provided strictly "as is" for informational and internal engineering workflows. It is **not** a substitute for the advice of a licensed attorney, Certified Public Accountant (CPA), Enrolled Agent (EA), or licensed healthcare professional (Tex. Gov't Code § 81.101(c)). It does **not** prepare, sign, or electronically submit tax returns, legal filings, or insurance claims, and does **not** issue CPA audit, review, or attestation opinions. Verify all outputs against current official federal and state agency publications prior to reliance or filing.
+
+## Tools
+- cert_parse_pem — Parse PEM X.509 certificate(s) and check SC-081v3 validity/expiry offline. (Free)
+
+~~~json
+{"additionalProperties": false, "properties": {"as_of": {"maxLength": 256, "type": "string"}, "dcv_reuse_days": {"minimum": 0, "type": "number"}, "pem_text": {"maxLength": 500000, "minLength": 1, "type": "string"}, "target_phase": {"enum": ["baseline", "phase_1_200d", "phase_2_100d", "phase_3_47d"], "type": "string"}}, "required": ["pem_text"], "type": "object"}
+~~~
+
+- cert_validity_policy — Evaluate validity and DCV reuse days against the CA/B Forum SC-081v3 schedule (200d/100d/47d). (Free)
+
+~~~json
+{"additionalProperties": false, "properties": {"dcv_reuse_days": {"minimum": 0, "type": "number"}, "target_phase": {"enum": ["baseline", "phase_1_200d", "phase_2_100d", "phase_3_47d"], "type": "string"}, "validity_days": {"minimum": 0, "type": "number"}}, "required": ["validity_days"], "type": "object"}
+~~~
+
+- cert_chain_and_hostname — Verify leaf-to-root X.509 signature chain, expiry, and RFC 6125 SAN hostname match. (Free)
+
+~~~json
+{"additionalProperties": false, "properties": {"as_of": {"maxLength": 256, "type": "string"}, "hostname": {"maxLength": 256, "type": "string"}, "pem_text": {"maxLength": 500000, "minLength": 1, "type": "string"}}, "required": ["pem_text"], "type": "object"}
+~~~
+
+- cert_audit_k8s_and_terraform — Audit Kubernetes cert-manager/Ingress YAML and Terraform HCL against the 100d/47d cliff. (Free)
+
+~~~json
+{"additionalProperties": false, "minProperties": 1, "properties": {"k8s_yaml": {"maxLength": 500000, "minLength": 1, "type": "string"}, "target_phase": {"enum": ["baseline", "phase_1_200d", "phase_2_100d", "phase_3_47d"], "type": "string"}, "terraform_hcl": {"maxLength": 500000, "minLength": 1, "type": "string"}}, "required": [], "type": "object"}
+~~~
+
+- cert_audit_acme_timers — Audit cron schedules, systemd timers, and certbot renewal configs for SC-081v3 automation. (Free)
+
+~~~json
+{"additionalProperties": false, "properties": {"config_text": {"maxLength": 500000, "minLength": 1, "type": "string"}, "path": {"maxLength": 256, "type": "string"}, "target_phase": {"enum": ["baseline", "phase_1_200d", "phase_2_100d", "phase_3_47d"], "type": "string"}}, "required": ["config_text"], "type": "object"}
+~~~
+
+- cert_audit_ct_log_snapshot — Audit offline CT-log JSON snapshots (max 3 preview records) against SC-081v3. (Free)
+
+~~~json
+{"additionalProperties": false, "properties": {"as_of": {"maxLength": 256, "type": "string"}, "records": {"items": {"properties": {"common_name": {"maxLength": 256, "type": "string"}, "dcv_reuse_days": {"minimum": 0, "type": "number"}, "name_value": {"maxLength": 256, "type": "string"}, "not_after": {"maxLength": 256, "type": "string"}, "not_before": {"maxLength": 256, "type": "string"}}, "required": ["not_before", "not_after"], "type": "object"}, "maxItems": 3, "minItems": 1, "type": "array"}, "target_phase": {"enum": ["baseline", "phase_1_200d", "phase_2_100d", "phase_3_47d"], "type": "string"}}, "required": ["records"], "type": "object"}
+~~~
+
+- cert_audit_bimi_svg — Validate BIMI Tiny-PS SVG compliance and optional VMC X.509 EKU OID 1.3.6.1.5.5.7.3.31. (Free)
+
+~~~json
+{"additionalProperties": false, "properties": {"svg_text": {"maxLength": 500000, "minLength": 1, "type": "string"}, "vmc_pem": {"maxLength": 500000, "minLength": 1, "type": "string"}}, "required": ["svg_text"], "type": "object"}
+~~~
+
+- cert_audit_fleet_batch — Batch-audit inline PEM/PFX/JKS/K8s/Terraform/ACME artifacts (private keys discarded locally). (Paid)
+
+~~~json
+{"additionalProperties": false, "properties": {"artifacts": {"items": {"additionalProperties": false, "properties": {"content": {"maxLength": 500000, "minLength": 1, "type": "string"}, "kind": {"enum": ["pem", "pfx_b64", "jks_b64", "k8s_yaml", "terraform_hcl", "acme_timer"], "type": "string"}, "password": {"maxLength": 256, "type": "string"}, "path": {"maxLength": 256, "type": "string"}}, "required": ["kind", "content"], "type": "object"}, "maxItems": 500, "minItems": 1, "type": "array"}, "as_of": {"maxLength": 256, "type": "string"}, "target_phase": {"enum": ["baseline", "phase_1_200d", "phase_2_100d", "phase_3_47d"], "type": "string"}}, "required": ["artifacts"], "type": "object"}
+~~~
+
+- cert_export_sarif_and_inventory — Export SARIF v2.1.0, CSV certificate inventory, and renewal calendar from inline artifacts. (Paid)
+
+~~~json
+{"additionalProperties": false, "properties": {"artifacts": {"items": {"additionalProperties": false, "properties": {"content": {"maxLength": 500000, "minLength": 1, "type": "string"}, "kind": {"enum": ["pem", "pfx_b64", "jks_b64", "k8s_yaml", "terraform_hcl", "acme_timer"], "type": "string"}, "password": {"maxLength": 256, "type": "string"}, "path": {"maxLength": 256, "type": "string"}}, "required": ["kind", "content"], "type": "object"}, "maxItems": 500, "minItems": 1, "type": "array"}, "as_of": {"maxLength": 256, "type": "string"}, "target_phase": {"enum": ["baseline", "phase_1_200d", "phase_2_100d", "phase_3_47d"], "type": "string"}}, "required": ["artifacts"], "type": "object"}
+~~~

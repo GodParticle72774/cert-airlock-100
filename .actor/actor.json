@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "cert-airlock-100",
+  "title": "CertAirlock-100 SC-081v3 TLS Auditor",
+  "version": "1.0",
+  "actorPermissionLevel": "LIMITED_PERMISSIONS",
+  "usesStandbyMode": true,
+  "webServerMcpPath": "/mcp",
+  "webServerSchema": "../openapi.json",
+  "dockerfile": "./Dockerfile"
+}

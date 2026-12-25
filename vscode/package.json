@@ -1,0 +1,25 @@
+{
+  "name": "cert-airlock-100",
+  "version": "1.0.0",
+  "displayName": "CertAirlock-100 SC-081v3 TLS Auditor",
+  "publisher": "GodParticle",
+  "description": "Register the local cert-airlock-100 MCP server.",
+  "engines": {
+    "vscode": "^1.102.0"
+  },
+  "license": "MIT",
+  "main": "./provider.js",
+  "gpCommand": "cert-airlock-100",
+  "gpEnvPrefix": "CERT_AIRLOCK",
+  "activationEvents": [
+    "onMcpServerDefinitionProvider:cert-airlock-100"
+  ],
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "cert-airlock-100",
+        "label": "CertAirlock-100 SC-081v3 TLS Auditor"
+      }
+    ]
+  }
+}

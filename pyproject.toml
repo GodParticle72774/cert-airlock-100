@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cert-airlock-100"
+version = "1.0.0"
+requires-python = ">=3.10"
+description = "Offline X.509, .PFX/.P12/.JKS, K8s cert-manager, Terraform & ACME auditor for the CA/B Forum SC-081v3 100-day TLS cliff"
+license = "MIT"
+readme = "README.md"
+dependencies = [
+    "gp-agent-chassis>=1.0.1,<2",
+    "cryptography>=42.0.0",
+    "truststore>=0.10.5",
+    "defusedxml>=0.7.1",
+]
+
+[project.scripts]
+cert-airlock-100 = "cert_airlock_100.mcp_server:main"
+cert-airlock-cli = "cert_airlock_100.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

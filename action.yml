@@ -1,0 +1,73 @@
+name: "CertAirlock-100 SC-081v3 TLS Gate"
+author: "GodParticle"
+description: "Audit X.509 certs, K8s cert-manager, Terraform & ACME timers for the March 15, 2027 SC-081v3 100-day TLS cliff with SARIF."
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  target-path:
+    description: "Directory or file containing certs (.pem/.crt/.pfx/.jks), K8s YAML, Terraform, ACME timers, or CT JSON."
+    required: true
+  target-phase:
+    description: "SC-081v3 target phase: phase_1_200d, phase_2_100d, or phase_3_47d."
+    required: false
+    default: "phase_2_100d"
+  as-of:
+    description: "Optional ISO date (YYYY-MM-DD) for deterministic expiry evaluation."
+    required: false
+    default: ""
+  sarif-out:
+    description: "Optional path to write SARIF v2.1.0 audit findings."
+    required: false
+    default: "cert-airlock-100.sarif"
+  json-out:
+    description: "Optional path to write structured JSON audit report."
+    required: false
+    default: ""
+  fail-on-error:
+    description: "Exit non-zero if any error-level findings are detected."
+    required: false
+    default: "true"
+outputs:
+  error-count:
+    description: "Number of error-level findings."
+    value: ${{ steps.audit.outputs.error_count }}
+  warning-count:
+    description: "Number of warning-level findings."
+    value: ${{ steps.audit.outputs.warning_count }}
+  sarif-path:
+    description: "Path to the generated SARIF 2.1.0 report."
+    value: ${{ steps.audit.outputs.sarif_path }}
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: python -m pip install --only-binary=":all:" --require-hashes -r "$GITHUB_ACTION_PATH/requirements.txt"
+    - name: Run CertAirlock-100 Audit
+      id: audit
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target-path }}
+        PHASE: ${{ inputs.target-phase }}
+        AS_OF: ${{ inputs.as-of }}
+        SARIF: ${{ inputs.sarif-out }}
+        REPORT: ${{ inputs.json-out }}
+        FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+      run: |
+        set -euo pipefail
+        export PYTHONPATH="$GITHUB_ACTION_PATH/src"
+        [[ "$SARIF" != *$'\n'* && "$SARIF" != *$'\r'* ]] || exit 2
+        args=(audit "$TARGET" --target-phase "$PHASE" --sarif-out "$SARIF" --no-fail-on-error)
+        if [[ -n "$AS_OF" ]]; then args+=(--as-of "$AS_OF"); fi
+        if [[ -n "$REPORT" ]]; then args+=(--json-out "$REPORT"); fi
+        python -m cert_airlock_100 "${args[@]}" | python -c '
+        import json, os, sys
+        report = json.load(sys.stdin)
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as out:
+            print("error_count=" + str(report["error_count"]), file=out)
+            print("warning_count=" + str(report["warning_count"]), file=out)
+            print("sarif_path=" + os.environ["SARIF"], file=out)
+        sys.exit(2 if report["error_count"] and os.environ["FAIL_ON_ERROR"] == "true" else 0)'
